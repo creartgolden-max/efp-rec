@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Eficiencia de Puesto · Recouromex</title>
+<style>
+  :root {
+    --azul:    #1B3A6B;
+    --azul2:   #2563A8;
+    --morado:  #5B4B8A;
+    --morado2: #7B68C0;
+    --morado3: #EDE9F8;
+    --gris1:   #F4F6FB;
+    --gris2:   #E2E8F0;
+    --gris3:   #94A3B8;
+    --texto:   #1E293B;
+    --blanco:  #FFFFFF;
+    --verde:   #16A34A;
+    --rojo:    #DC2626;
+    --naranja: #D97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: var(--gris1); color: var(--texto); min-height: 100vh; }
+  header { background: linear-gradient(135deg, var(--azul) 0%, var(--morado) 100%); color: var(--blanco); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  header .marca { display: flex; align-items: center; gap: 12px; }
+  header .marca span.rec { font-family: Georgia, serif; font-size: 1.15rem; font-weight: bold; letter-spacing: .5px; }
+  header .marca span.mod { background: var(--morado2); border-radius: 6px; padding: 3px 10px; font-size: .78rem; letter-spacing: .5px; }
+  header .usuario-info { font-size: .82rem; opacity: .85; }
+  header button#btnSalir { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: var(--blanco); border-radius: 6px; padding: 5px 14px; cursor: pointer; font-size: .82rem; margin-left: 16px; }
+  header button#btnSalir:hover { background: rgba(255,255,255,.28); }
+  #pantallaLogin { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 58px); }
+  .login-card { background: var(--blanco); border-radius: 14px; box-shadow: 0 4px 24px rgba(91,75,138,.18); padding: 40px 36px; width: 340px; text-align: center; }
+  .login-card .icono { font-size: 2.6rem; margin-bottom: 10px; }
+  .login-card h2 { font-family: Georgia, serif; color: var(--morado); font-size: 1.3rem; margin-bottom: 4px; }
+  .login-card p { font-size: .83rem; color: var(--gris3); margin-bottom: 24px; }
+  .login-card input[type="password"] { width: 100%; padding: 11px 14px; border: 2px solid var(--gris2); border-radius: 8px; font-size: 1.1rem; letter-spacing: 4px; text-align: center; outline: none; transition: border .2s; margin-bottom: 16px; }
+  .login-card input[type="password"]:focus { border-color: var(--morado); }
+  .login-card button { width: 100%; padding: 12px; background: var(--morado); color: var(--blanco); border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: bold; }
+  .login-card button:hover { background: var(--morado2); }
+  #loginError { color: var(--rojo); font-size: .83rem; margin-top: 10px; min-height: 18px; }
+  #navTabs { display: none; background: var(--blanco); border-bottom: 2px solid var(--gris2); padding: 0 24px; }
+  #navTabs button { background: none; border: none; padding: 14px 22px; font-size: .92rem; cursor: pointer; color: var(--gris3); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  #navTabs button.activo { color: var(--morado); border-bottom-color: var(--morado); font-weight: bold; }
+  #contenido { padding: 24px; max-width: 980px; margin: 0 auto; }
+  .bloque-periodo { background: var(--blanco); border-radius: 10px; border: 1.5px solid var(--morado3); padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .bloque-periodo label { font-size: .88rem; font-weight: bold; color: var(--morado); }
+  .bloque-periodo input[type="month"] { border: 1.5px solid var(--gris2); border-radius: 7px; padding: 7px 12px; font-size: .92rem; outline: none; background: var(--gris1); color: var(--texto); }
+  .bloque-periodo input[type="month"]:focus { border-color: var(--morado); }
+  .bloque-periodo button { background: var(--morado3); color: var(--morado); border: 1.5px solid var(--morado2); border-radius: 7px; padding: 7px 18px; font-size: .88rem; cursor: pointer; font-weight: bold; }
+  .bloque-periodo button:hover { background: var(--morado2); color: var(--blanco); }
+  .seccion-titulo { font-family: Georgia, serif; font-size: 1.05rem; color: var(--morado); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .seccion-titulo span.badge { background: var(--morado3); color: var(--morado); font-size: .75rem; border-radius: 20px; padding: 2px 10px; font-family: Arial; }
+  .tabla-wrap { overflow-x: auto; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.07); }
+  table.efp-tabla { width: 100%; border-collapse: collapse; background: var(--blanco); font-size: .89rem; }
+  table.efp-tabla thead tr { background: var(--morado); color: var(--blanco); }
+  table.efp-tabla thead th { padding: 11px 14px; text-align: left; font-weight: bold; font-size: .83rem; }
+  table.efp-tabla tbody tr:nth-child(even) { background: var(--morado3); }
+  table.efp-tabla tbody tr:hover { background: #ddd6f8; }
+  table.efp-tabla tbody td { padding: 9px 14px; border-bottom: 1px solid var(--gris2); }
+  table.efp-tabla tbody td.num { text-align: center; }
+  input.inp-eficiencia { width: 84px; padding: 6px 10px; border: 1.5px solid var(--gris2); border-radius: 6px; font-size: .92rem; text-align: center; outline: none; }
+  input.inp-eficiencia:focus { border-color: var(--morado); }
+  input.inp-eficiencia.ok { border-color: var(--verde); background: #F0FFF4; }
+  input.inp-eficiencia.error { border-color: var(--rojo); background: #FEF2F2; }
+  .barra-guardar { display: flex; align-items: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+  button.btn-guardar { background: var(--morado); color: var(--blanco); border: none; border-radius: 9px; padding: 13px 32px; font-size: 1rem; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(91,75,138,.28); }
+  button.btn-guardar:hover { background: var(--morado2); }
+  button.btn-guardar:disabled { background: var(--gris3); cursor: default; }
+  #msgGuardar { font-size: .88rem; min-height: 20px; }h
+  #msgGuardar.ok { color: var(--verde); }
+  #msgGuardar.err { color: var(--rojo); }
+  #msgGuardar.info { color: var(--azul2); }
+  .catalogo-grid { display: flex; flex-direction: column; gap: 12px; }
+  .persona-card { background: var(--blanco); border-radius: 10px; border: 1.5px solid var(--gris2); padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr 1fr auto auto auto; gap: 10px; align-items: center; }
+  .persona-card input, .persona-card select { padding: 7px 10px; border: 1.5px solid var(--gris2); border-radius: 6px; font-size: .88rem; outline: none; width: 100%; }
+  .persona-card input:focus, .persona-card select:focus { border-color: var(--morado); }
+  .persona-card label.check-lbl { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--gris3); white-space: nowrap; cursor: pointer; }
+  .persona-card label.check-lbl input[type="checkbox"] { width: auto; accent-color: var(--morado); }
+  .btn-guardar-persona { background: var(--morado3); color: var(--morado); border: 1.5px solid var(--morado2); border-radius: 7px; padding: 7px 14px; font-size: .82rem; cursor: pointer; font-weight: bold; white-space: nowrap; }
+  .btn-guardar-persona:hover { background: var(--morado2); color: var(--blanco); }
+  .btn-guardar-persona.guardado { background: #D1FAE5; color: var(--verde); border-color: var(--verde); }
+  .btn-agregar { background: var(--azul); color: var(--blanco); border: none; border-radius: 8px; padding: 10px 22px; font-size: .9rem; cursor: pointer; font-weight: bold; margin-top: 8px; }
+  .btn-agregar:hover { background: var(--azul2); }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--gris2); border-top-color: var(--morado); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <span class="rec">Recouromex</span>
+    <span class="mod">EFICIENCIA DE PUESTO</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="usuario-info" id="lblUsuario"></span>
+    <button id="btnSalir" onclick="cerrarSesion()">Salir</button>
+  </div>
+</header>
+<div id="pantallaLogin">
+  <div class="login-card">
+    <div class="icono">📊</div>
+    <h2>Eficiencia de Puesto</h2>
+    <p>Recouromex · SGC-Rec · Ingresa tu PIN</p>
+    <input type="password" id="inputPin" maxlength="6" placeholder="PIN" onkeydown="if(event.key==='Enter') verificarPin()"/>
+    <button onclick="verificarPin()">Entrar</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+<div id="navTabs">
+  <button id="tabCaptura" class="activo" onclick="mostrarTab('captura')">📋 Captura de eficiencias</button>
+  <button id="tabCatalogo" onclick="mostrarTab('catalogo')" style="display:none">⚙️ Catálogo de personas</button>
+</div>
+<div id="contenido" style="display:none">
+  <div id="secCaptura">
+    <div class="bloque-periodo">
+      <label>Periodo (mes):</label>
+      <input type="month" id="selectPeriodo" />
+      <button onclick="cargarEficiencias()">Cargar</button>
+      <span id="spnCargando" style="display:none"><span class="spinner"></span></span>
+    </div>
+    <div class="seccion-titulo">
+      Personas activas
+      <span class="badge" id="badgeCount">cargando...</span>
+    </div>
+    <div class="tabla-wrap">
+      <table class="efp-tabla">
+        <thead><tr><th>#</th><th>Nombre</th><th>Puesto</th><th style="text-align:center">Eficiencia (%)</th></tr></thead>
+        <tbody id="tablaBody"><tr><td colspan="4" style="text-align:center;padding:30px;color:var(--gris3)">Selecciona un periodo y haz clic en Cargar.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="barra-guardar">
+      <button class="btn-guardar" id="btnGuardar" onclick="guardarEficiencias()">💾 Guardar eficiencias del mes</button>
+      <span id="msgGuardar"></span>
+    </div>
+  </div>
+  <div id="secCatalogo" style="display:none">
+    <div class="seccion-titulo" style="margin-bottom:18px">Catálogo de personas <span class="badge">Solo Dirección</span></div>
+    <div class="catalogo-grid" id="catalogoGrid"><p style="color:var(--gris3)">Cargando catálogo...</p></div>
+    <button class="btn-agregar" onclick="agregarPersona()">+ Agregar persona</button>
+  </div>
+</div>
+<script>
+const SUPA_URL = 'https://qcwpnovwyhzhqqmhjxco.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjd3Bub3Z3eWh6aHFxbWhqeGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MDA3OTUsImV4cCI6MjA5NTI3Njc5NX0.-MSnn07PdxstQ90OLf16823Nvihr47ePXoQSFvgC3mU';
+const HEADERS = { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Prefer': 'return=representation' };
+let sesionRol = null, sesionEvalId = null, personasCache = [], procesosCache = [];
+function rpc(fn, body) { return fetch(SUPA_URL+'/rest/v1/rpc/'+fn, { method:'POST', headers:HEADERS, body:JSON.stringify(body) }).then(r=>r.json()); }
+function get(tabla, params) { return fetch(SUPA_URL+'/rest/v1/'+tabla+'?'+new URLSearchParams(params), { headers:HEADERS }).then(r=>r.json()); }
+function mesActual() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function msg(txt,tipo) { const el=document.getElementById('msgGuardar'); el.textContent=txt; el.className=tipo; }
+async function verificarPin() {
+  const pin=document.getElementById('inputPin').value.trim();
+  document.getElementById('loginError').textContent='';
+  if(!pin) return;
+  const res=await rpc('efp_check_pin',{p_pin:pin});
+  if(res && res !== null && typeof res === 'string') {
+    sesionEvalId=res;
+    sesionRol = (res==='direccion') ? 'direccion' : 'alma';
+    document.getElementById('pantallaLogin').style.display='none';
+    document.getElementById('navTabs').style.display='flex';
+    document.getElementById('contenido').style.display='block';
+    document.getElementById('lblUsuario').textContent = sesionRol==='direccion' ? '👑 Dirección' : '✏️ Alma';
+    if(sesionRol==='direccion') document.getElementById('tabCatalogo').style.display='';
+    document.getElementById('selectPeriodo').value=mesActual();
+    await cargarPersonas();
+    await cargarProcesos();
+    await cargarEficiencias();
+  } else { document.getElementById('loginError').textContent='PIN incorrecto.'; }
+}
+function cerrarSesion() {
+  sesionRol=null; personasCache=[];
+  document.getElementById('pantallaLogin').style.display='flex';
+  document.getElementById('navTabs').style.display='none';
+  document.getElementById('contenido').style.display='none';
+  document.getElementById('inputPin').value='';
+  document.getElementById('lblUsuario').textContent='';
+  document.getElementById('tabCatalogo').style.display='none';
+}
+function mostrarTab(tab) {
+  document.getElementById('secCaptura').style.display=tab==='captura'?'':'none';
+  document.getElementById('secCatalogo').style.display=tab==='catalogo'?'':'none';
+  document.getElementById('tabCaptura').classList.toggle('activo',tab==='captura');
+  document.getElementById('tabCatalogo').classList.toggle('activo',tab==='catalogo');
+  if(tab==='catalogo') renderCatalogo();
+}
+async function cargarPersonas() {
+  const data=await get('efp_personas',{activo:'eq.true',order:'orden.asc,nombre.asc'});
+  personasCache=Array.isArray(data)?data:[];
+  document.getElementById('badgeCount').textContent=personasCache.length+' personas';
+}
+async function cargarProcesos() {
+  const data=await get('rev_procesos',{select:'id,nombre_proceso',order:'nombre_proceso.asc'});
+  procesosCache=Array.isArray(data)?data:[];
+}
+async function cargarEficiencias() {
+  const periodo=document.getElementById('selectPeriodo').value;
+  if(!periodo){renderTabla({});return;}
+  document.getElementById('spnCargando').style.display='';
+  msg('Cargando...','info');
+  const datos=await get('efp_eficiencia',{periodo:'eq.'+periodo,select:'persona_id,resultado'});
+  document.getElementById('spnCargando').style.display='none';
+  msg('','');
+  const mapa={};
+  if(Array.isArray(datos)) datos.forEach(d=>{mapa[d.persona_id]=d.resultado;});
+  renderTabla(mapa);
+}
+function renderTabla(mapa) {
+  const tbody=document.getElementById('tablaBody');
+  if(!personasCache.length){tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--gris3)">Sin personas en catálogo.</td></tr>';return;}
+  tbody.innerHTML=personasCache.map((p,i)=>{
+    const val=mapa[p.id]!==undefined?mapa[p.id]:'';
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+p.nombre+'</td><td>'+(p.puesto||'—')+'</td><td class="num"><input class="inp-eficiencia" type="number" min="0" max="100" step="0.01" data-id="'+p.id+'" value="'+val+'" oninput="validarInput(this)" placeholder="0–100" /></td></tr>';
+  }).join('');
+}
+function validarInput(el) {
+  const v=parseFloat(el.value);
+  if(el.value===''){el.className='inp-eficiencia';return;}
+  el.className='inp-eficiencia '+(isNaN(v)||v<0||v>100?'error':'ok');
+}
+async function guardarEficiencias() {
+  const periodo=document.getElementById('selectPeriodo').value;
+  if(!periodo){msg('Selecciona un periodo.','err');return;}
+  const inputs=document.querySelectorAll('.inp-eficiencia');
+  const registros=[]; let errores=0;
+  inputs.forEach(el=>{
+    const v=el.value.trim(); if(v==='') return;
+    const num=parseFloat(v);
+    if(isNaN(num)||num<0||num>100){errores++;return;}
+    registros.push({persona_id:parseInt(el.dataset.id),resultado:num});
+  });
+  if(errores){msg('Hay '+errores+' valor(es) inválido(s).','err');return;}
+  if(!registros.length){msg('No hay valores para guardar.','err');return;}
+  document.getElementById('btnGuardar').disabled=true;
+  msg('Guardando...','info');
+  let ok=0,fail=0;
+  for(const r of registros){
+    const res=await rpc('efp_upsert_eficiencia',{p_pin:document.getElementById('inputPin').value,p_persona:r.persona_id,p_periodo:periodo,p_resultado:r.resultado,p_nota:''});
+    if(res && typeof res==='number') ok++; else fail++;
+  }
+  document.getElementById('btnGuardar').disabled=false;
+  msg(fail===0?'✅ '+ok+' registro(s) guardado(s).':'⚠️ '+ok+' guardados, '+fail+' fallaron.',fail===0?'ok':'err');
+}
+async function renderCatalogo() {
+  const grid=document.getElementById('catalogoGrid');
+  grid.innerHTML='<p style="color:var(--gris3)">Cargando...</p>';
+  const todas=await get('efp_personas',{order:'orden.asc,nombre.asc'});
+  const personas=Array.isArray(todas)?todas:[];
+  const opsProceso=procesosCache.map(p=>'<option value="'+p.id+'">'+p.nombre_proceso+'</option>').join('');
+  grid.innerHTML=personas.map(p=>
+    '<div class="persona-card" id="card-'+p.id+'">'+
+    '<input type="text" placeholder="Nombre" value="'+(p.nombre||'')+'" id="nom-'+p.id+'" />'+
+    '<input type="text" placeholder="Puesto" value="'+(p.puesto||'')+'" id="pto-'+p.id+'" />'+
+    '<select id="proc-'+p.id+'"><option value="">— Sin proceso —</option>'+opsProceso+'</select>'+
+    '<label class="check-lbl"><input type="checkbox" id="coord-'+p.id+'" '+(p.es_coordinador?'checked':'')+' /> Coord.</label>'+
+    '<label class="check-lbl"><input type="checkbox" id="act-'+p.id+'" '+(p.activo?'checked':'')+' /> Activo</label>'+
+    '<button class="btn-guardar-persona" onclick="guardarPersona('+p.id+')">Guardar</button>'+
+    '</div>'
+  ).join('');
+  personas.forEach(p=>{if(p.proceso_id){const s=document.getElementById('proc-'+p.id);if(s)s.value=p.proceso_id;}});
+}
+async function guardarPersona(id) {
+  const nombre=document.getElementById('nom-'+id).value.trim();
+  const puesto=document.getElementById('pto-'+id).value.trim();
+  const proceso_id=document.getElementById('proc-'+id).value||null;
+  const coord=document.getElementById('coord-'+id).checked;
+  const activo=document.getElementById('act-'+id).checked;
+  if(!nombre) return;
+  const res=await rpc('efp_upsert_persona',{p_pin:document.getElementById('inputPin').value,p_id:id,p_nombre:nombre,p_puesto:puesto,p_proceso_id:proceso_id,p_es_coord:coord,p_activo:activo});
+  const btn=document.querySelector('#card-'+id+' .btn-guardar-persona');
+  if(res && typeof res==='number'){btn.textContent='✅ Guardado';btn.classList.add('guardado');setTimeout(()=>{btn.textContent='Guardar';btn.classList.remove('guardado');},2000);await cargarPersonas();}
+  else{btn.textContent='❌ Error';setTimeout(()=>{btn.textContent='Guardar';},2000);}
+}
+async function agregarPersona() {
+  const res=await rpc('efp_upsert_persona',{p_pin:document.getElementById('inputPin').value,p_id:null,p_nombre:'Nueva persona',p_puesto:'',p_proceso_id:null,p_es_coord:false,p_activo:true});
+  if(res && typeof res==='number'){await cargarPersonas();await renderCatalogo();}
+}
+</script>
+</body>
+</html>
